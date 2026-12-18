@@ -28,6 +28,12 @@ variable "bucket_name" {
   description = "(Optional) Name of S3 bucket."
 }
 
+variable "s3_bucket_policy" {
+  description = "(Optional) Complete JSON policy for the S3 bucket created by this module. Null or blank leaves the policy unmanaged."
+  type        = string
+  default     = null
+}
+
 variable "athena_s3_bucket_id" {
   description = "(Optional) Use an existing S3 bucket for Athena query results if `create_s3_bucket` is `false`."
   type        = string

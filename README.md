@@ -2,6 +2,42 @@
 
 This module requires Terraform 0.13.1 or later. Older Terraform versions are not supported.
 
+## Optional S3 bucket policy
+
+Set `s3_bucket_policy` to manage the complete JSON policy for the S3 bucket this
+module creates. The value must be known at plan time. Omit the input, set it to
+`null`, or pass a blank string to leave the policy unmanaged. Buckets supplied
+through `athena_s3_bucket_id` keep their existing policy management. S3 Block
+Public Access stays enabled on the module-managed bucket.
+
+Use one policy resource per bucket. If an existing policy is already managed
+elsewhere, transfer ownership before setting this input. Clearing the input
+after applying a policy plans to remove the managed policy.
+
+The example grants read access to a specific IAM role. Replace the example
+account ID, role, and bucket name with your own values.
+
+```hcl
+module "athena" {
+  source  = "ganexcloud/athena/aws"
+  version = "1.0.2"
+
+  name        = "athena-reporting"
+  bucket_name = "example-athena-results"
+  databases   = {}
+
+  s3_bucket_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::123456789012:role/AthenaResultsReader" }
+      Action    = "s3:GetObject"
+      Resource  = "arn:aws:s3:::example-athena-results/*"
+    }]
+  })
+}
+```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -30,6 +66,7 @@ No modules.
 | [aws_athena_workgroup.default](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/athena_workgroup) | resource |
 | [aws_s3_bucket.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket) | resource |
 | [aws_s3_bucket_ownership_controls.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_ownership_controls) | resource |
+| [aws_s3_bucket_policy.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy) | resource |
 | [aws_s3_bucket_public_access_block.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block) | resource |
 
 ## Inputs
@@ -47,6 +84,7 @@ No modules.
 | <a name="input_name"></a> [name](#input\_name) | (Optional) Name (e.g. `app` or `cluster`). | `string` | `""` | no |
 | <a name="input_named_queries"></a> [named\_queries](#input\_named\_queries) | (Optional) Map of Athena named queries and related configuration. | `map(map(string))` | `{}` | no |
 | <a name="input_publish_cloudwatch_metrics_enabled"></a> [publish\_cloudwatch\_metrics\_enabled](#input\_publish\_cloudwatch\_metrics\_enabled) | (Optional) Boolean whether Amazon CloudWatch metrics are enabled for the workgroup. | `bool` | `true` | no |
+| <a name="input_s3_bucket_policy"></a> [s3\_bucket\_policy](#input\_s3\_bucket\_policy) | (Optional) Complete JSON policy for the S3 bucket created by this module. Null or blank leaves the policy unmanaged. | `string` | `null` | no |
 | <a name="input_s3_output_path"></a> [s3\_output\_path](#input\_s3\_output\_path) | (Optional) The S3 bucket path used to store query results. | `string` | `""` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | (Optional) Additional tags (e.g. map(`BusinessUnit`,`XYZ`). | `map(any)` | `{}` | no |
 | <a name="input_workgroup_force_destroy"></a> [workgroup\_force\_destroy](#input\_workgroup\_force\_destroy) | (Optional) The option to delete the workgroup and its contents even if the workgroup contains any named queries. | `bool` | `false` | no |
