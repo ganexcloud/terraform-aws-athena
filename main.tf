@@ -24,6 +24,14 @@ resource "aws_s3_bucket_public_access_block" "this" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_policy" "this" {
+  count  = var.enabled && var.create_s3_bucket ? (try(trimspace(var.s3_bucket_policy), "") != "" ? 1 : 0) : 0
+  bucket = aws_s3_bucket.this[0].id
+  policy = var.s3_bucket_policy
+
+  depends_on = [aws_s3_bucket_public_access_block.this]
+}
+
 # Sets object ownership control for the S3 bucket
 resource "aws_s3_bucket_ownership_controls" "this" {
   count  = var.enabled && var.create_s3_bucket ? 1 : 0

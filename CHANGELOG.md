@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2](https://github.com/ganexcloud/terraform-aws-athena/compare/v1.0.1...v1.0.2) (2026-12-18)
+
+### Added
+
+* Support an optional policy for the module-managed S3 bucket. An omitted, null, or blank policy preserves existing behavior.
+
 ## [1.0.1](https://github.com/ganexcloud/terraform-aws-athena/compare/v1.0.0...v1.0.1) (2026-08-06)
 
 ### Bug Fixes
